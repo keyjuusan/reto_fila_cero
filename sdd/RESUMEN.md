@@ -23,6 +23,7 @@
 - [x] **FC-08 implementada**: `notificarTurno()` y `notificarRellamada()` en `lib/notifications.ts`; el llamado registra `tu_turno` con taquilla y `calledAt` en la misma mutación, la re-llamada sólo añade `rellamada`. `AlertBanner` muestra la taquilla en grande y el texto de re-llamada; `TicketCard` muestra los últimos tres avisos con hora. Webhook `NOTIFY_WEBHOOK_URL` en segundo plano con fallo silencioso. Verificada con `tsc`, `lint` y prueba funcional de notificaciones y webhook. Spec movida a `sdd/activas/`.
 - [x] **FC-09 implementada**: `lib/transitions.ts` con `llamar`, `rellamar`, `atender` y `marcarAusente`, validación de estado/servicio/taquilla, liberación de taquilla y respuesta `{ turno, snapshot }`; cuatro Route Handlers `POST` con `await connection()` y `params` async. Verificada con `tsc`, `lint`, `build` y prueba end-to-end (201/400/409/404, SSE con la re-llamada, liberación de T1). Spec movida a `sdd/activas/`.
 - [x] **FC-10 implementada**: `/operador` con `useQueueSnapshot()`, selector T1→A / T2→B, tarjeta del turno con cédula enmascarada y 4 acciones (`OperatorPanel`), confirmación inline de "Ausente" (`ConfirmButton`), toast de errores 400/409 y guard `useRef` contra dobles clics. Verificada con `tsc`, `lint`, `build` y prueba end-to-end en Chromium (4 acciones, anti-doble-clic, actualización por SSE y toast 409). Spec movida a `sdd/activas/`.
+- [x] **FC-11 implementada**: `/pantalla` con `useQueueSnapshot()` sin filtro y `PublicBoard` de alto contraste; últimos 6 llamados desde `ultimosLlamados` (sin PII), estados finales en verde/rojo, reloj local calculado en cliente, estado de taquillas, Fullscreen API y `ConnectionBadge` con fallback a polling. Verificada con `tsc` y `lint`. Spec movida a `sdd/activas/`.
 
 ## Unidades de implementación (pendientes)
 
@@ -38,10 +39,10 @@
 | FC-08 | Notificación de turno y taquilla + re-llamada | **activas** | [FC-08-notificacion-de-turno-y-taquilla.md](activas/FC-08-notificacion-de-turno-y-taquilla.md) |
 | FC-09 | API de acciones del operador | **activas** | [FC-09-api-acciones-del-operador.md](activas/FC-09-api-acciones-del-operador.md) |
 | FC-10 | Panel del operador | **activas** | [FC-10-panel-del-operador.md](activas/FC-10-panel-del-operador.md) |
-| FC-11 | Pantalla pública | backlog | [FC-11-pantalla-publica.md](backlog/FC-11-pantalla-publica.md) |
-| FC-12 | Documentación, API y entrega | backlog | [FC-12-documentacion-y-entrega.md](backlog/FC-12-documentacion-y-entrega.md) |
+| FC-11 | Pantalla pública | **activas** | [FC-11-pantalla-publica.md](activas/FC-11-pantalla-publica.md) |
+| FC-12 | Documentación, API y entrega | aprovadas | [FC-12-documentacion-y-entrega.md](aprovadas/FC-12-documentacion-y-entrega.md) |
 
-Progreso: **10 / 12 implementadas** (FC-01…FC-10; cola, consultas, tiempo real, solicitud, monitor ciudadano, avisos, API y panel del operador listos).
+Progreso: **11 / 12 implementadas** (FC-01…FC-11; falta la documentación y entrega de FC-12).
 
 > Nota técnica: con `cacheComponents: true`, Next 16.4.6 rechaza `export const dynamic = 'force-dynamic'`. Los handlers que leen estado en vivo usan `await connection()` de `next/server`, según `node_modules/next/dist/docs/01-app/02-guides/migrating-to-cache-components.md`.
 
@@ -54,4 +55,4 @@ Progreso: **10 / 12 implementadas** (FC-01…FC-10; cola, consultas, tiempo real
 
 ## Próximo paso
 
-Implementar **FC-11** (pantalla pública) a partir del snapshot SSE de FC-04 y la proyección sin PII `ultimosLlamados` de FC-03.
+Implementar **FC-12** (documentación, API y entrega): README completo, diagramas Mermaid, checklist final y verificación de build/lint.
