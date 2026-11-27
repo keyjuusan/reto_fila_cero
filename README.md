@@ -41,6 +41,8 @@ bunx tsc --noEmit
 bun run build
 ```
 
+Guía completa de verificaciones (API, navegador, SSE, resiliencia, webhook y errores): [sdd/PRUEBAS.md](sdd/PRUEBAS.md).
+
 Para levantar la compilación de producción: `bun run start`.
 
 ## Datos de prueba
@@ -181,6 +183,7 @@ fila-cero/
 │   └── local-session.ts                      # localStorage.filaCero compartido
 ├── sdd/                                      # Flujo SDD: backlog → aprovadas → activas
 │   ├── RESUMEN.md                            # Checklist y estado real de FC-01…FC-12
+│   ├── PRUEBAS.md                            # Guía de pruebas de API, UI y resiliencia
 │   ├── backlog/                              # Sin aprobar (vacío tras FC-12)
 │   ├── aprovadas/                            # Aprobadas (vacío tras FC-12)
 │   └── activas/                              # 12 especificaciones implementadas

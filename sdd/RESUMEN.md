@@ -25,6 +25,7 @@
 - [x] **FC-10 implementada**: `/operador` con `useQueueSnapshot()`, selector T1→A / T2→B, tarjeta del turno con cédula enmascarada y 4 acciones (`OperatorPanel`), confirmación inline de "Ausente" (`ConfirmButton`), toast de errores 400/409 y guard `useRef` contra dobles clics. Verificada con `tsc`, `lint`, `build` y prueba end-to-end en Chromium (4 acciones, anti-doble-clic, actualización por SSE y toast 409). Spec movida a `sdd/activas/`.
 - [x] **FC-11 implementada**: `/pantalla` con `useQueueSnapshot()` sin filtro y `PublicBoard` de alto contraste; últimos 6 llamados desde `ultimosLlamados` (sin PII), estados finales en verde/rojo, reloj local calculado en cliente, estado de taquillas, Fullscreen API y `ConnectionBadge` con fallback a polling. Verificada con `tsc` y `lint`. Spec movida a `sdd/activas/`.
 - [x] **FC-12 implementada**: `README.md` completo (arquitectura, stack, arranque, datos de prueba, 9 endpoints, variables de entorno, diagramas Mermaid y limitaciones), checklist final e historial Git con las fases `backlog → aprovadas → activas`. Verificada con `build`, `lint` y `tsc`. Spec movida a `sdd/activas/`.
+- [x] Creada `sdd/PRUEBAS.md` con todas las formas de probar el sistema: instalación limpia, API por `curl`, recorridos de UI, SSE/polling, webhook, matriz de errores y checklist por FC. Enlazada desde el README.
 
 ## Unidades de implementación
 
