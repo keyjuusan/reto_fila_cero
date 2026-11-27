@@ -45,6 +45,6 @@ Definir los tipos del dominio y un almacén único, persistente y concurrente-sa
 - [x] Seed con 2 servicios y 2 taquillas (`lib/store.ts`).
 - [x] Persistencia atómica y singleton verificado (`data/store.json` ignorado por Git).
 - [x] Suscriptores y `resetStore()` probados con `bun /tmp/opencode/fc01-test.ts`.
-- [ ] Cálculo de `estadoVisual` (depende de FC-02: `lib/queue.ts` y del endpoint de FC-03).
+- [x] Cálculo de `estadoVisual` (FC-02: `lib/queue.ts`; expuesto por `POST /api/turnos`).
 
 > Nota: el tipo `EstadoVisual` ya está definido aquí; su cálculo queda para FC-02 según lo planificado.
