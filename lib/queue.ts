@@ -1,12 +1,21 @@
 /**
- * Reglas de negocio de la cola (FC-02).
+ * Reglas de negocio y proyecciones de lectura de la cola (FC-02 y FC-03).
  *
- * Todas las funciones son puras salvo `nextCode`, que incrementa el
+ * Las funciones de cálculo son puras salvo `nextCode`, que incrementa el
  * correlativo del estado que recibe; por eso debe llamarse dentro de
- * `mutate()`, sobre la copia mutable del store.
+ * `mutate()`, sobre la copia mutable del store. Las proyecciones `snapshotPara`,
+ * `turnoPorCedula` y `turnoPorCode` leen el store y devuelven siempre copias.
  */
 
-import type { EstadoVisual, StoreState, Ticket } from "./types";
+import { getSnapshot, getStore } from "./store";
+import type {
+  EstadoVisual,
+  QueueSnapshot,
+  StoreState,
+  Ticket,
+  TicketStatus,
+} from "./types";
+import { normalizarCedula } from "./validation";
 
 /** Subconjunto del estado que necesitan los cálculos de la cola. */
 export type QueueState = Pick<StoreState, "servicios" | "turnos" | "correlativos">;
@@ -16,6 +25,30 @@ export interface TurnoDetalle extends Ticket {
   posicion: number;
   etaMinutos: number;
   estadoVisual: EstadoVisual;
+}
+
+/** Turno sin datos personales, apto para la pantalla pública (FC-11). */
+export interface TurnoResumen {
+  code: string;
+  serviceId: string;
+  status: TicketStatus;
+  estadoVisual: EstadoVisual;
+  posicion: number;
+  etaMinutos: number;
+  counterId?: string;
+  createdAt: string;
+  calledAt?: string;
+  servedAt?: string;
+}
+
+/** Snapshot de lectura con las proyecciones que consumen monitor, panel y pantalla. */
+export interface SnapshotPara extends QueueSnapshot {
+  /** Turnos en espera o atención del servicio, de más antiguo a más reciente. */
+  turnosActivos: TurnoDetalle[];
+  /** Turno en atención de cada taquilla; `null` si la taquilla está libre. */
+  enCursoPorTaquilla: Record<string, TurnoDetalle | null>;
+  /** Últimos 6 turnos llamados (sin cédula ni nombre). */
+  ultimosLlamados: TurnoResumen[];
 }
 
 function notifyAheadLimit(): number {
@@ -105,4 +138,130 @@ export function detalleTurno(ticket: Ticket, state: QueueState): TurnoDetalle {
     etaMinutos: etaMinutos(ticket.serviceId, state),
     estadoVisual: estadoVisual(ticket, state),
   };
+}
+
+/** Proyección sin PII para la pantalla pública. */
+function resumenDe(ticket: Ticket, state: QueueState): TurnoResumen {
+  const detalle = detalleTurno(ticket, state);
+  return {
+    code: detalle.code,
+    serviceId: detalle.serviceId,
+    status: detalle.status,
+    estadoVisual: detalle.estadoVisual,
+    posicion: detalle.posicion,
+    etaMinutos: detalle.etaMinutos,
+    ...(detalle.counterId ? { counterId: detalle.counterId } : {}),
+    createdAt: detalle.createdAt,
+    ...(detalle.calledAt ? { calledAt: detalle.calledAt } : {}),
+    ...(detalle.servedAt ? { servedAt: detalle.servedAt } : {}),
+  };
+}
+
+/**
+ * Snapshot serializable para `/api/state` y el SSE (FC-04).
+ * `servicioId` filtra taquillas y turnos; los servicios se devuelven completos
+ * para que la UI pueda mostrar el selector.
+ */
+export function snapshotPara(servicioId?: string): SnapshotPara {
+  const snapshot = getSnapshot();
+  const filtro = servicioId?.trim();
+  const turnos = filtro
+    ? snapshot.turnos.filter((ticket) => ticket.serviceId === filtro)
+    : snapshot.turnos;
+  const taquillas = filtro
+    ? snapshot.taquillas.filter((taquilla) => taquilla.serviceId === filtro)
+    : snapshot.taquillas;
+  const estado: QueueState = {
+    servicios: snapshot.servicios,
+    turnos: snapshot.turnos,
+    correlativos: snapshot.correlativos,
+  };
+
+  const turnosActivos = turnos
+    .filter(
+      (ticket) =>
+        ticket.status === "en_espera" || ticket.status === "en_atencion",
+    )
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+    .map((ticket) => detalleTurno(ticket, estado));
+
+  const enCursoPorTaquilla: Record<string, TurnoDetalle | null> = {};
+  for (const taquilla of taquillas) {
+    const actual = turnos.find(
+      (ticket) =>
+        ticket.counterId === taquilla.id && ticket.status === "en_atencion",
+    );
+    enCursoPorTaquilla[taquilla.id] = actual
+      ? detalleTurno(actual, estado)
+      : null;
+  }
+
+  const ultimosLlamados = turnos
+    .filter((ticket) => Boolean(ticket.calledAt))
+    .sort((a, b) => (b.calledAt ?? "").localeCompare(a.calledAt ?? ""))
+    .slice(0, 6)
+    .map((ticket) => resumenDe(ticket, estado));
+
+  return {
+    ...snapshot,
+    taquillas,
+    turnos,
+    turnosActivos,
+    enCursoPorTaquilla,
+    ultimosLlamados,
+  };
+}
+
+/** Prioridad al recuperar: en atención > en espera > estados finales. */
+function prioridad(ticket: Ticket): number {
+  if (ticket.status === "en_atencion") return 2;
+  if (ticket.status === "en_espera") return 1;
+  return 0;
+}
+
+function momento(ticket: Ticket): string {
+  return ticket.servedAt ?? ticket.calledAt ?? ticket.createdAt;
+}
+
+function elegirTurno(candidatos: Ticket[]): Ticket | undefined {
+  return candidatos.reduce<Ticket | undefined>((mejor, actual) => {
+    if (!mejor) return actual;
+    const diferencia = prioridad(actual) - prioridad(mejor);
+    if (diferencia !== 0) return diferencia > 0 ? actual : mejor;
+    return momento(actual) >= momento(mejor) ? actual : mejor;
+  }, undefined);
+}
+
+/**
+ * Recupera el turno de una cédula: prefiere el activo (servicio opcional) y,
+ * si no hay ninguno, devuelve el último cerrado para mostrar el cierre.
+ * Nunca incluye turnos de otras cédulas.
+ */
+export function turnoPorCedula(
+  cedula: string,
+  servicioId?: string,
+): TurnoDetalle | undefined {
+  const estado = getStore();
+  const filtro = servicioId?.trim();
+  const candidatos = estado.turnos.filter(
+    (ticket) =>
+      normalizarCedula(ticket.cedula) === cedula &&
+      (!filtro || ticket.serviceId === filtro),
+  );
+  if (candidatos.length === 0) return undefined;
+
+  const activos = candidatos.filter(
+    (ticket) =>
+      ticket.status === "en_espera" || ticket.status === "en_atencion",
+  );
+  const elegido = elegirTurno(activos.length > 0 ? activos : candidatos);
+  return elegido ? detalleTurno(elegido, estado) : undefined;
+}
+
+/** Detalle completo de un turno por su código (p. ej. `A-014`). */
+export function turnoPorCode(code: string): TurnoDetalle | undefined {
+  const estado = getStore();
+  const buscado = code.trim().toUpperCase();
+  const ticket = estado.turnos.find((item) => item.code === buscado);
+  return ticket ? detalleTurno(ticket, estado) : undefined;
 }

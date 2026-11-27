@@ -15,6 +15,7 @@
 - [x] **FC-01 implementada**: `lib/types.ts` y `lib/store.ts` (seed 2 servicios/2 taquillas, persistencia atómica, singleton en `globalThis`, suscriptores y reset). Verificada con `bunx tsc --noEmit` y prueba funcional de store.
 - [x] `data/store.json` añadido a `.gitignore`; spec de FC-01 movida a `sdd/activas/`.
 - [x] **FC-02 implementada**: `lib/validation.ts`, `lib/queue.ts` y `POST /api/turnos` (códigos correlativos, posición, ETA, `estadoVisual` y anti-duplicados). Verificada con `bunx tsc --noEmit`, `bun run lint`, prueba funcional aislada y `curl` contra `next dev` (201/409/400). Spec movida a `sdd/activas/`.
+- [x] **FC-03 implementada**: `GET /api/state`, `GET /api/turnos?cedula=...` y `GET /api/turnos/[code]`, con proyecciones en `lib/queue.ts` (`snapshotPara`, `turnoPorCedula`, `turnoPorCode`) y `validarCedula()` compartida. Snapshot con `turnosActivos`, `enCursoPorTaquilla` y `ultimosLlamados` sin PII. Spec movida a `sdd/activas/`.
 
 ## Unidades de implementación (pendientes)
 
@@ -22,7 +23,7 @@
 |----|--------|--------|----------------|
 | FC-01 | Modelo de datos, store JSON y seed | **activas** | [FC-01-modelo-y-store-con-seed.md](activas/FC-01-modelo-y-store-con-seed.md) |
 | FC-02 | Crear turno: código, posición, ETA y anti-duplicados | **activas** | [FC-02-crear-turno-y-antiduplicados.md](activas/FC-02-crear-turno-y-antiduplicados.md) |
-| FC-03 | Consulta de estado y recuperación por cédula/código | backlog | [FC-03-consulta-de-estado-y-recuperacion.md](backlog/FC-03-consulta-de-estado-y-recuperacion.md) |
+| FC-03 | Consulta de estado y recuperación por cédula/código | **activas** | [FC-03-consulta-de-estado-y-recuperacion.md](activas/FC-03-consulta-de-estado-y-recuperacion.md) |
 | FC-04 | Tiempo real: SSE + hook con fallback | backlog | [FC-04-tiempo-real-sse-y-cliente.md](backlog/FC-04-tiempo-real-sse-y-cliente.md) |
 | FC-05 | Portada y formulario de solicitud | backlog | [FC-05-portada-y-formulario-de-solicitud.md](backlog/FC-05-portada-y-formulario-de-solicitud.md) |
 | FC-06 | Monitor ciudadano y resiliencia | backlog | [FC-06-monitor-ciudadano-y-resiliencia.md](backlog/FC-06-monitor-ciudadano-y-resiliencia.md) |
@@ -33,7 +34,7 @@
 | FC-11 | Pantalla pública | backlog | [FC-11-pantalla-publica.md](backlog/FC-11-pantalla-publica.md) |
 | FC-12 | Documentación, API y entrega | backlog | [FC-12-documentacion-y-entrega.md](backlog/FC-12-documentacion-y-entrega.md) |
 
-Progreso: **2 / 12 implementadas** (FC-01 y FC-02; el cálculo de `estadoVisual` quedó completo en FC-02).
+Progreso: **3 / 12 implementadas** (FC-01, FC-02 y FC-03; `estadoVisual` y las proyecciones de lectura ya están disponibles).
 
 > Nota técnica: con `cacheComponents: true`, Next 16.4.6 rechaza `export const dynamic = 'force-dynamic'`. Los handlers que leen estado en vivo usan `await connection()` de `next/server`, según `node_modules/next/dist/docs/01-app/02-guides/migrating-to-cache-components.md`.
 
@@ -46,4 +47,4 @@ Progreso: **2 / 12 implementadas** (FC-01 y FC-02; el cálculo de `estadoVisual`
 
 ## Próximo paso
 
-Implementar **FC-03** (consulta de estado y recuperación por cédula/código), reutilizando `detalleTurno()` de `lib/queue.ts`.
+Implementar **FC-04** (tiempo real: SSE + hook con fallback), reutilizando `snapshotPara()` de `lib/queue.ts` y `subscribe()` de `lib/store.ts`.

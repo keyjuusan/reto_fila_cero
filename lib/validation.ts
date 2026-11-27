@@ -25,6 +25,25 @@ export function normalizarCedula(value: unknown): string {
   return texto(value).replace(/\s+/g, "").toUpperCase();
 }
 
+export type CedulaResult =
+  | { ok: true; value: string }
+  | { ok: false; error: string };
+
+/** Valida una cédula suelta: la usan el alta y la recuperación de turnos. */
+export function validarCedula(value: unknown): CedulaResult {
+  const cedula = normalizarCedula(value);
+  if (cedula === "") {
+    return { ok: false, error: "La cédula es obligatoria." };
+  }
+  if (!CEDULA_PATTERN.test(cedula)) {
+    return {
+      ok: false,
+      error: "La cédula debe tener el formato V-12345678 o E-12345678 (6 a 9 dígitos).",
+    };
+  }
+  return { ok: true, value: cedula };
+}
+
 /**
  * Valida el cuerpo de `POST /api/turnos`.
  * Los servicios se reciben como parámetro para mantener esta función pura.
@@ -42,16 +61,11 @@ export function validarCreacionTurno(
 
   const data = body as Record<string, unknown>;
 
-  const cedula = normalizarCedula(data.cedula);
-  if (cedula === "") {
-    return { ok: false, error: "La cédula es obligatoria." };
+  const cedulaValidada = validarCedula(data.cedula);
+  if (!cedulaValidada.ok) {
+    return { ok: false, error: cedulaValidada.error };
   }
-  if (!CEDULA_PATTERN.test(cedula)) {
-    return {
-      ok: false,
-      error: "La cédula debe tener el formato V-12345678 o E-12345678 (6 a 9 dígitos).",
-    };
-  }
+  const cedula = cedulaValidada.value;
 
   const nombre = texto(data.nombre).replace(/\s+/g, " ");
   if (nombre.length < 2 || nombre.length > 80) {

@@ -1,11 +1,13 @@
-/** Alta de turnos (FC-02). Next 16: ruta dinámica, sin caché. */
+/** Alta y recuperación de turnos (FC-02 y FC-03). Next 16: ruta dinámica. */
 
 import { connection } from "next/server";
 
-import { detalleTurno, nextCode } from "../../../lib/queue";
+import { detalleTurno, nextCode, turnoPorCedula } from "../../../lib/queue";
 import { getStore, mutate } from "../../../lib/store";
 import type { Ticket } from "../../../lib/types";
-import { validarCreacionTurno } from "../../../lib/validation";
+import { validarCreacionTurno, validarCedula } from "../../../lib/validation";
+
+const SIN_CACHE = { headers: { "Cache-Control": "no-store" } };
 
 function turnoActivo(
   cedula: string,
@@ -18,6 +20,29 @@ function turnoActivo(
       turno.serviceId === serviceId &&
       (turno.status === "en_espera" || turno.status === "en_atencion"),
   );
+}
+
+/** Recupera el turno activo de una cédula o, si ya cerró, el último. */
+export async function GET(request: Request) {
+  // `dynamic = "force-dynamic"` es incompatible con `cacheComponents: true`.
+  await connection();
+
+  const parametros = new URL(request.url).searchParams;
+  const cedula = validarCedula(parametros.get("cedula"));
+  if (!cedula.ok) {
+    return Response.json({ error: cedula.error }, { status: 400 });
+  }
+
+  const servicioId = parametros.get("servicioId") || undefined;
+  const turno = turnoPorCedula(cedula.value, servicioId);
+  if (!turno) {
+    return Response.json(
+      { error: "No hay turnos para esa cédula" },
+      { status: 404 },
+    );
+  }
+
+  return Response.json(turno, SIN_CACHE);
 }
 
 export async function POST(request: Request) {
