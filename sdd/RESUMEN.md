@@ -12,12 +12,14 @@
 - [x] Generadas **12 unidades atómicas** en `sdd/backlog/` (FC-01…FC-12), cubriendo los 5 requisitos funcionales y los entregables.
 - [x] Actualizado `AGENTS.md` con el flujo SDD y las convenciones técnicas (sin modificar el bloque regenerado por `next dev`).
 - [x] Creado este resumen con checklist.
+- [x] **FC-01 implementada**: `lib/types.ts` y `lib/store.ts` (seed 2 servicios/2 taquillas, persistencia atómica, singleton en `globalThis`, suscriptores y reset). Verificada con `bunx tsc --noEmit` y prueba funcional de store.
+- [x] `data/store.json` añadido a `.gitignore`; spec de FC-01 movida a `sdd/activas/`.
 
 ## Unidades de implementación (pendientes)
 
 | ID | Unidad | Estado | Especificación |
 |----|--------|--------|----------------|
-| FC-01 | Modelo de datos, store JSON y seed | backlog | [FC-01-modelo-y-store-con-seed.md](backlog/FC-01-modelo-y-store-con-seed.md) |
+| FC-01 | Modelo de datos, store JSON y seed | **activas** | [FC-01-modelo-y-store-con-seed.md](activas/FC-01-modelo-y-store-con-seed.md) |
 | FC-02 | Crear turno: código, posición, ETA y anti-duplicados | backlog | [FC-02-crear-turno-y-antiduplicados.md](backlog/FC-02-crear-turno-y-antiduplicados.md) |
 | FC-03 | Consulta de estado y recuperación por cédula/código | backlog | [FC-03-consulta-de-estado-y-recuperacion.md](backlog/FC-03-consulta-de-estado-y-recuperacion.md) |
 | FC-04 | Tiempo real: SSE + hook con fallback | backlog | [FC-04-tiempo-real-sse-y-cliente.md](backlog/FC-04-tiempo-real-sse-y-cliente.md) |
@@ -30,7 +32,7 @@
 | FC-11 | Pantalla pública | backlog | [FC-11-pantalla-publica.md](backlog/FC-11-pantalla-publica.md) |
 | FC-12 | Documentación, API y entrega | backlog | [FC-12-documentacion-y-entrega.md](backlog/FC-12-documentacion-y-entrega.md) |
 
-Progreso: **0 / 12 implementadas**.
+Progreso: **1 / 12 implementadas** (FC-01; el cálculo de `estadoVisual` se completa en FC-02).
 
 ## Flujo de trabajo
 
@@ -41,4 +43,4 @@ Progreso: **0 / 12 implementadas**.
 
 ## Próximo paso
 
-Implementar **FC-01** (modelo, store y seed), base de todas las demás unidades.
+Implementar **FC-02** (crear turno, anti-duplicados, posición, ETA y `estadoVisual`).
