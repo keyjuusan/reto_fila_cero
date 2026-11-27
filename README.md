@@ -135,9 +135,66 @@ flowchart LR
 ## Estructura
 
 ```text
-app/                 páginas y Route Handlers (App Router)
-components/          formulario, tarjetas, panel, pantalla pública
-lib/                 tipos, store, reglas de cola, transiciones, notificaciones y hook SSE
-data/store.json      estado generado en tiempo de ejecución (ignorado por Git)
-sdd/                 backlog, aprovadas, activas y RESUMEN.md (flujo SDD)
+fila-cero/
+├── app/                                      # App Router: páginas y Route Handlers
+│   ├── layout.tsx                            # Layout raíz: fuentes, navegación y <main>
+│   ├── page.tsx                              # / · portada con los cuatro accesos
+│   ├── globals.css                           # Tailwind 4 y variables de tema
+│   ├── favicon.ico                           # Icono de la aplicación
+│   ├── solicitar/
+│   │   └── page.tsx                          # /solicitar · alta en 3 pasos
+│   ├── mi-turno/
+│   │   ├── page.tsx                          # /mi-turno · Suspense + useSearchParams
+│   │   └── monitor-mi-turno.tsx              # Cliente: recuperación y monitor en vivo
+│   ├── operador/
+│   │   └── page.tsx                          # /operador · selección de taquilla
+│   ├── pantalla/
+│   │   └── page.tsx                          # /pantalla · sala de espera pública
+│   └── api/
+│       ├── state/route.ts                    # GET /api/state
+│       ├── stream/route.ts                   # GET /api/stream · SSE + heartbeat
+│       └── turnos/
+│           ├── route.ts                      # GET/POST /api/turnos
+│           └── [code]/
+│               ├── route.ts                  # GET /api/turnos/[code]
+│               ├── llamar/route.ts           # POST .../llamar
+│               ├── relamar/route.ts          # POST .../relamar
+│               ├── atender/route.ts          # POST .../atender
+│               └── ausente/route.ts          # POST .../ausente
+├── components/                               # UI reutilizable (cliente)
+│   ├── ServicePicker.tsx                     # Selector de servicio A/B
+│   ├── TicketForm.tsx                        # Cédula, nombre y canal
+│   ├── TicketCard.tsx                        # Posición, ETA, estado y avisos
+│   ├── AlertBanner.tsx                       # Aviso de proximidad / turno / re-llamada
+│   ├── ConnectionBadge.tsx                   # En vivo / reconectando / polling
+│   ├── ConfirmButton.tsx                     # Confirmación inline de "Ausente"
+│   ├── OperatorPanel.tsx                     # Acciones del operador
+│   └── PublicBoard.tsx                       # Tabla pública, estados y reloj
+├── lib/                                      # Dominio, persistencia y cliente
+│   ├── types.ts                              # Ticket, Service, Counter, SnapshotPara...
+│   ├── store.ts                              # Singleton en globalThis + JSON + SSE
+│   ├── queue.ts                              # Posición, ETA y proyecciones sin PII
+│   ├── validation.ts                         # Validación en TypeScript plano
+│   ├── transitions.ts                        # llamar / rellamar / atender / ausente
+│   ├── notifications.ts                      # Avisos persistidos + webhook opcional
+│   ├── use-queue.ts                          # Hook SSE con polling de 5 s
+│   └── local-session.ts                      # localStorage.filaCero compartido
+├── sdd/                                      # Flujo SDD: backlog → aprovadas → activas
+│   ├── RESUMEN.md                            # Checklist y estado real de FC-01…FC-12
+│   ├── backlog/                              # Sin aprobar (vacío tras FC-12)
+│   ├── aprovadas/                            # Aprobadas (vacío tras FC-12)
+│   └── activas/                              # 12 especificaciones implementadas
+├── data/
+│   └── store.json                            # Estado en runtime (ignorado por Git)
+├── public/                                   # SVG del scaffold (sin uso en la UI)
+├── AGENTS.md                                 # Reglas de Next 16 y convenciones SDD
+├── next.config.ts                            # cacheComponents y loader de Tailwind
+├── tsconfig.json                             # Configuración TS y alias @/*
+├── eslint.config.mjs                         # Reglas de lint
+├── package.json                              # Scripts y dependencias
+├── bun.lock                                  # Lockfile de bun
+├── README.md                                 # Esta documentación
+└── Fila Cero_Sistema digital de gestion...pdf  # Enunciado del reto
 ```
+
+**No versionados:** `node_modules/`, `.next/`, `next-env.d.ts`, `tsconfig.tsbuildinfo`, `.env*` y `data/store.json` se generan en local (ver `.gitignore`). Las carpetas vacías `sdd/backlog/` y `sdd/aprovadas/` no existen en un clon limpio: Git no versiona directorios vacíos; se recrean con `git mv` al aprobar una nueva unidad.
