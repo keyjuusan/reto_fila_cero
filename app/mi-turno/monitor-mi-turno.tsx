@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { use, useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { browser } from "react-dom";
 
+import AlertBanner from "@/components/AlertBanner";
 import ConnectionBadge from "@/components/ConnectionBadge";
 import TicketCard from "@/components/TicketCard";
 import { guardarTurno, leerTurno, limpiarTurno } from "@/lib/local-session";
@@ -264,12 +265,15 @@ export default function MonitorMiTurno() {
       ) : null}
 
       {turnoVisible ? (
-        <TicketCard
-          turno={turnoVisible}
-          servicio={servicio}
-          taquilla={taquilla}
-          turnoEnAtencion={turnoEnAtencion}
-        />
+        <>
+          <AlertBanner notificaciones={turnoVisible.notificaciones} />
+          <TicketCard
+            turno={turnoVisible}
+            servicio={servicio}
+            taquilla={taquilla}
+            turnoEnAtencion={turnoEnAtencion}
+          />
+        </>
       ) : null}
 
       {!turnoVisible && !estado.buscando && estado.cedula ? (

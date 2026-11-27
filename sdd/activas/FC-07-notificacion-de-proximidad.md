@@ -1,6 +1,6 @@
 # FC-07 · Notificación automática de proximidad (faltan N turnos)
 
-- **Estado:** backlog
+- **Estado:** activa (implementada)
 - **Dependencias:** FC-01, FC-02, FC-04, FC-06
 - **Cubre:** requisito 3 (alerta de proximidad)
 
@@ -10,11 +10,11 @@ Avisar automáticamente cuando falten N turnos (por defecto 3) para que el ciuda
 
 ## Criterios de aceptación
 
-- [ ] **DADO** N=3 y un turno en posición 3, **CUANDO** se recalcula la cola tras una mutación, **ENTONCES** se registra una notificación `proximo` una sola vez.
-- [ ] **DADO** un aviso ya registrado, **CUANDO** vuelve a calcularse la posición, **ENTONCES** no se duplica.
-- [ ] **DADO** una notificación nueva, **CUANDO** el ciudadano está en `/mi-turno`, **ENTONCES** aparece un banner/alerta con el texto "Faltan 3 turnos para su llamado".
-- [ ] **DADO** que el ciudadano estaba desconectado, **CUANDO** vuelve a abrir su turno, **ENTONCES** ve el aviso persistido en el historial de notificaciones.
-- [ ] **DADO** `NOTIFY_AHEAD_N=2`, **CUANDO** se configura, **ENTONCES** el umbral cambia a 2.
+- [x] **DADO** N=3 y un turno en posición 3, **CUANDO** se recalcula la cola tras una mutación, **ENTONCES** se registra una notificación `proximo` una sola vez.
+- [x] **DADO** un aviso ya registrado, **CUANDO** vuelve a calcularse la posición, **ENTONCES** no se duplica.
+- [x] **DADO** una notificación nueva, **CUANDO** el ciudadano está en `/mi-turno`, **ENTONCES** aparece un banner/alerta con el texto "Faltan 3 turnos para su llamado".
+- [x] **DADO** que el ciudadano estaba desconectado, **CUANDO** vuelve a abrir su turno, **ENTONCES** ve el aviso persistido en el historial de notificaciones.
+- [x] **DADO** `NOTIFY_AHEAD_N=2`, **CUANDO** se configura, **ENTONCES** el umbral cambia a 2.
 
 ## Implementación
 
@@ -39,6 +39,6 @@ Avisar automáticamente cuando falten N turnos (por defecto 3) para que el ciuda
 
 ## Done
 
-- [ ] Aviso disparado una sola vez por turno.
-- [ ] Umbral configurable por env.
-- [ ] Persistencia y visualización tras reconexión.
+- [x] Aviso disparado una sola vez por turno.
+- [x] Umbral configurable por env.
+- [x] Persistencia y visualización tras reconexión.

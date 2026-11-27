@@ -1,6 +1,6 @@
 # Fila Cero · Resumen y checklist
 
->Estado actual: **documentación/SDD completada, implementación en curso (FC-01…FC-06)**.
+>Estado actual: **documentación/SDD completada, implementación en curso (FC-01…FC-07)**.
 >Esta checklist es la fuente de verdad del progreso: actualízala cada vez que se complete una unidad FC.
 
 ## Lo que ya se ha hecho
@@ -19,6 +19,7 @@
 - [x] **FC-04 implementada**: `GET /api/stream` con SSE de snapshots completos, heartbeat de 20 s y cleanup en `abort`/`cancel`, más `useQueueSnapshot()` en `lib/use-queue.ts` con polling de 5 s y reconexión automática. Spec movida a `sdd/activas/`.
 - [x] **FC-05 implementada**: portada con 4 accesos y flujo de 3 pasos en `/solicitar` (`ServicePicker` + `TicketForm`), servicios desde `GET /api/state`, alta vía `POST /api/turnos`, `localStorage.filaCero` y navegación a `/mi-turno`; errores `400` por campo y `409` con código existente y enlace. Verificada con `tsc`, `lint` y prueba end-to-end en Chromium (incluye móvil 375 px). Spec movida a `sdd/activas/`.
 - [x] **FC-06 implementada**: `/mi-turno` con `<Suspense>` y `useSearchParams()`, recuperación por URL/`localStorage`/cédula, `TicketCard` con posición/ETA/estado/taquilla y panel de cierre, `ConnectionBadge` con tres estados y `lib/local-session.ts` compartido con FC-05. El hook de FC-04 distingue ahora reconexión de polling activo. Verificada con `tsc`, `lint`, `build` y prueba end-to-end en Chromium (SSE caído y turno atendido incluidos). Spec movida a `sdd/activas/`.
+- [x] **FC-07 implementada**: `lib/notifications.ts` con `sincronizarProximos()` y notificaciones persistidas dentro del turno, disparadas desde `mutate()` con ID estable para evitar duplicados; umbral `NOTIFY_AHEAD_N`, webhook opcional fire-and-forget, `AlertBanner` en `/mi-turno` e historial de los últimos tres avisos en `TicketCard`. Verificada con `tsc`, `lint` y prueba funcional de deduplicación y umbral. Spec movida a `sdd/activas/`.
 
 ## Unidades de implementación (pendientes)
 
@@ -30,14 +31,14 @@
 | FC-04 | Tiempo real: SSE + hook con fallback | **activas** | [FC-04-tiempo-real-sse-y-cliente.md](activas/FC-04-tiempo-real-sse-y-cliente.md) |
 | FC-05 | Portada y formulario de solicitud | **activas** | [FC-05-portada-y-formulario-de-solicitud.md](activas/FC-05-portada-y-formulario-de-solicitud.md) |
 | FC-06 | Monitor ciudadano y resiliencia | **activas** | [FC-06-monitor-ciudadano-y-resiliencia.md](activas/FC-06-monitor-ciudadano-y-resiliencia.md) |
-| FC-07 | Notificación de proximidad (faltan N) | backlog | [FC-07-notificacion-de-proximidad.md](backlog/FC-07-notificacion-de-proximidad.md) |
+| FC-07 | Notificación de proximidad (faltan N) | **activas** | [FC-07-notificacion-de-proximidad.md](activas/FC-07-notificacion-de-proximidad.md) |
 | FC-08 | Notificación de turno y taquilla + re-llamada | backlog | [FC-08-notificacion-de-turno-y-taquilla.md](backlog/FC-08-notificacion-de-turno-y-taquilla.md) |
 | FC-09 | API de acciones del operador | backlog | [FC-09-api-acciones-del-operador.md](backlog/FC-09-api-acciones-del-operador.md) |
 | FC-10 | Panel del operador | backlog | [FC-10-panel-del-operador.md](backlog/FC-10-panel-del-operador.md) |
 | FC-11 | Pantalla pública | backlog | [FC-11-pantalla-publica.md](backlog/FC-11-pantalla-publica.md) |
 | FC-12 | Documentación, API y entrega | backlog | [FC-12-documentacion-y-entrega.md](backlog/FC-12-documentacion-y-entrega.md) |
 
-Progreso: **6 / 12 implementadas** (FC-01…FC-06; cola, consultas, tiempo real, solicitud y monitor ciudadano listos).
+Progreso: **7 / 12 implementadas** (FC-01…FC-07; cola, consultas, tiempo real, solicitud, monitor ciudadano y avisos de proximidad listos).
 
 > Nota técnica: con `cacheComponents: true`, Next 16.4.6 rechaza `export const dynamic = 'force-dynamic'`. Los handlers que leen estado en vivo usan `await connection()` de `next/server`, según `node_modules/next/dist/docs/01-app/02-guides/migrating-to-cache-components.md`.
 
@@ -50,4 +51,4 @@ Progreso: **6 / 12 implementadas** (FC-01…FC-06; cola, consultas, tiempo real,
 
 ## Próximo paso
 
-Implementar **FC-07** (notificación de proximidad cuando faltan N turnos), reutilizando el estado `proximo` que ya calcula `lib/queue.ts` y el canal SSE de FC-04.
+Implementar **FC-08** (notificación de turno exacto con taquilla y re-llamada), reutilizando `lib/notifications.ts`, `AlertBanner` y el historial de FC-07.

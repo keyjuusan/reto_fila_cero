@@ -9,6 +9,7 @@
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
+import { sincronizarProximos } from "./notifications";
 import type { QueueSnapshot, StoreState } from "./types";
 
 export const STORE_PATH = join(process.cwd(), "data", "store.json");
@@ -126,6 +127,7 @@ export function mutate(mutation: (state: StoreState) => void): QueueSnapshot {
   const cache = getCache();
   const next = structuredClone(cache.state);
   mutation(next);
+  sincronizarProximos(next);
   persist(next);
   cache.state = next;
 

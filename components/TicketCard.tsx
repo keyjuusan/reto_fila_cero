@@ -1,7 +1,7 @@
 /** Tarjeta del turno ciudadano (FC-06): código grande, avance, estado y taquilla. */
 
 import type { TurnoDetalle } from "@/lib/queue";
-import type { Counter, EstadoVisual, Service } from "@/lib/types";
+import type { Counter, EstadoVisual, Notificacion, Service } from "@/lib/types";
 
 interface TicketCardProps {
   turno: TurnoDetalle;
@@ -49,6 +49,42 @@ function hora(valor?: string): string | null {
   const fecha = new Date(valor);
   if (Number.isNaN(fecha.getTime())) return null;
   return fecha.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
+}
+
+/** Últimos tres avisos persistidos, con hora local (FC-07 y FC-08). */
+function HistorialAvisos({ notificaciones }: { notificaciones: Notificacion[] }) {
+  const recientes = [...notificaciones]
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    .slice(0, 3);
+
+  return (
+    <section
+      aria-label="Historial de avisos"
+      className="mt-7 rounded-xl border-2 border-slate-300 bg-slate-50 p-4 sm:p-5"
+    >
+      <h3 className="text-base font-black text-slate-900">Avisos recibidos</h3>
+      {recientes.length === 0 ? (
+        <p className="mt-2 text-sm text-slate-700">Todavía no hay avisos para este turno.</p>
+      ) : (
+        <ul className="mt-3 space-y-2">
+          {recientes.map((notificacion) => (
+            <li
+              key={notificacion.id}
+              className="flex flex-wrap items-center justify-between gap-2 rounded-lg border-l-4 border-slate-500 bg-white px-3 py-2"
+            >
+              <span className="font-semibold text-slate-900">{notificacion.mensaje}</span>
+              <time
+                dateTime={notificacion.createdAt}
+                className="text-sm font-semibold tabular-nums text-slate-700"
+              >
+                {hora(notificacion.createdAt)}
+              </time>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
 }
 
 export default function TicketCard({
@@ -153,6 +189,8 @@ export default function TicketCard({
             : "La estimación se actualiza con cada turno atendido."}
         </p>
       </div>
+
+      <HistorialAvisos notificaciones={turno.notificaciones} />
 
       {cerrado ? (
         <section
