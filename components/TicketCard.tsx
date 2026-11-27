@@ -1,7 +1,13 @@
 /** Tarjeta del turno ciudadano (FC-06): código grande, avance, estado y taquilla. */
 
 import type { TurnoDetalle } from "@/lib/queue";
-import type { Counter, EstadoVisual, Notificacion, Service } from "@/lib/types";
+import type {
+  Counter,
+  EstadoVisual,
+  Notificacion,
+  Service,
+  TipoNotificacion,
+} from "@/lib/types";
 
 interface TicketCardProps {
   turno: TurnoDetalle;
@@ -52,6 +58,12 @@ function hora(valor?: string): string | null {
 }
 
 /** Últimos tres avisos persistidos, con hora local (FC-07 y FC-08). */
+const BORDE_AVISO: Record<TipoNotificacion, string> = {
+  proximo: "border-amber-700",
+  tu_turno: "border-blue-700",
+  rellamada: "border-indigo-700",
+};
+
 function HistorialAvisos({ notificaciones }: { notificaciones: Notificacion[] }) {
   const recientes = [...notificaciones]
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
@@ -70,7 +82,7 @@ function HistorialAvisos({ notificaciones }: { notificaciones: Notificacion[] })
           {recientes.map((notificacion) => (
             <li
               key={notificacion.id}
-              className="flex flex-wrap items-center justify-between gap-2 rounded-lg border-l-4 border-slate-500 bg-white px-3 py-2"
+              className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border-l-4 bg-white px-3 py-2 ${BORDE_AVISO[notificacion.tipo]}`}
             >
               <span className="font-semibold text-slate-900">{notificacion.mensaje}</span>
               <time

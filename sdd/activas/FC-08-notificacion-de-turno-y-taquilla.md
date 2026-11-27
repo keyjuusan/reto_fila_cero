@@ -1,6 +1,6 @@
 # FC-08 · Notificación de turno exacto y re-llamada
 
-- **Estado:** backlog
+- **Estado:** activa (implementada)
 - **Dependencias:** FC-04, FC-06, FC-07
 - **Cubre:** requisito 3 (segunda alerta con taquilla) y requisito 4 (re-llamar)
 
@@ -10,11 +10,11 @@ Avisar en el momento exacto del llamado indicando la taquilla, y permitir re-lla
 
 ## Criterios de aceptación
 
-- [ ] **DADO** que el operador llama a `A-014` en `T1`, **CUANDO** se completa la mutación, **ENTONCES** el turno pasa a `en_atencion`, guarda `counterId: "T1"` y `calledAt`, y recibe una notificación `tu_turno` con texto "Su turno A-014 · Taquilla T1".
-- [ ] **DADO** un turno en atención, **CUANDO** se re-llama, **ENTONCES** se añade una notificación `rellamada` y el estado permanece `en_atencion`.
-- [ ] **DADO** el ciudadano en `/mi-turno`, **CUANDO** llega `tu_turno`, **ENTONCES** ve un banner destacado con el número de taquilla.
-- [ ] **DADO** que el ciudadano se reconecta, **CUANDO** consulta su turno, **ENTONCES** ve la última notificación de turno/re-llamada.
-- [ ] **DADO** `NOTIFY_WEBHOOK_URL`, **CUANDO** se dispara `tu_turno` o `rellamada`, **ENTONCES** se hace un POST opcional con el mensaje (fallo silencioso).
+- [x] **DADO** que el operador llama a `A-014` en `T1`, **CUANDO** se completa la mutación, **ENTONCES** el turno pasa a `en_atencion`, guarda `counterId: "T1"` y `calledAt`, y recibe una notificación `tu_turno` con texto "Su turno A-014 · Taquilla T1".
+- [x] **DADO** un turno en atención, **CUANDO** se re-llama, **ENTONCES** se añade una notificación `rellamada` y el estado permanece `en_atencion`.
+- [x] **DADO** el ciudadano en `/mi-turno`, **CUANDO** llega `tu_turno`, **ENTONCES** ve un banner destacado con el número de taquilla.
+- [x] **DADO** que el ciudadano se reconecta, **CUANDO** consulta su turno, **ENTONCES** ve la última notificación de turno/re-llamada.
+- [x] **DADO** `NOTIFY_WEBHOOK_URL`, **CUANDO** se dispara `tu_turno` o `rellamada`, **ENTONCES** se hace un POST opcional con el mensaje (fallo silencioso).
 
 ## Implementación
 
@@ -36,6 +36,6 @@ Avisar en el momento exacto del llamado indicando la taquilla, y permitir re-lla
 
 ## Done
 
-- [ ] `tu_turno` incluye taquilla y hora.
-- [ ] `rellamada` no altera el estado.
-- [ ] Webhook opcional no bloquea la mutación.
+- [x] `tu_turno` incluye taquilla y hora.
+- [x] `rellamada` no altera el estado.
+- [x] Webhook opcional no bloquea la mutación.

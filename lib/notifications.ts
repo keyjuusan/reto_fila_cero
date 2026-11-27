@@ -61,27 +61,32 @@ function enviarWebhook(notificacion: Notificacion, ticket: Ticket): void {
     });
 }
 
-/** Añade el aviso si su ID no existe ya; devuelve si se registró. */
+export interface OpcionesNotificacion {
+  taquillaId?: string;
+  createdAt?: string;
+}
+
+/** Añade el aviso si su ID no existe ya; devuelve la notificación creada. */
 export function anadirNotificacion(
   ticket: Ticket,
   tipo: TipoNotificacion,
   mensaje: string,
   id: string,
-  taquillaId?: string,
-): boolean {
-  if (ticket.notificaciones.some((item) => item.id === id)) return false;
+  opciones: OpcionesNotificacion = {},
+): Notificacion | undefined {
+  if (ticket.notificaciones.some((item) => item.id === id)) return undefined;
 
   const notificacion: Notificacion = {
     id,
     tipo,
     mensaje,
-    createdAt: new Date().toISOString(),
+    createdAt: opciones.createdAt ?? new Date().toISOString(),
     leida: false,
-    ...(taquillaId ? { taquillaId } : {}),
+    ...(opciones.taquillaId ? { taquillaId: opciones.taquillaId } : {}),
   };
   ticket.notificaciones.push(notificacion);
   enviarWebhook(notificacion, ticket);
-  return true;
+  return notificacion;
 }
 
 /** Registra una sola vez el aviso de proximidad de los turnos cercanos. */
@@ -97,4 +102,52 @@ export function sincronizarProximos(state: StoreState): void {
         : `Faltan ${posicion} turnos para su llamado`;
     anadirNotificacion(ticket, "proximo", aviso, `${ticket.code}-proximo`);
   }
+}
+
+/**
+ * Completa el llamado y registra `tu_turno` en la misma mutación: el snapshot
+ * del SSE, el `calledAt` y el aviso llegan juntos al ciudadano (FC-08).
+ */
+export function notificarTurno(
+  state: StoreState,
+  code: string,
+  taquilla: string,
+): Notificacion | undefined {
+  const buscado = code.trim().toUpperCase();
+  const ticket = state.turnos.find((item) => item.code === buscado);
+  if (!ticket || ticket.status !== "en_espera") return undefined;
+
+  const ahora = new Date().toISOString();
+  ticket.status = "en_atencion";
+  ticket.counterId = taquilla;
+  ticket.calledAt = ahora;
+  const counter = state.taquillas.find((item) => item.id === taquilla);
+  if (counter) counter.estado = "ocupado";
+
+  return anadirNotificacion(
+    ticket,
+    "tu_turno",
+    `Su turno ${ticket.code} · Taquilla ${taquilla}`,
+    `${ticket.code}-tu_turno`,
+    { taquillaId: taquilla, createdAt: ahora },
+  );
+}
+
+/** Avisa de nuevo sin cambiar el estado ni el momento del llamado (FC-08). */
+export function notificarRellamada(
+  state: StoreState,
+  code: string,
+): Notificacion | undefined {
+  const buscado = code.trim().toUpperCase();
+  const ticket = state.turnos.find((item) => item.code === buscado);
+  if (!ticket || ticket.status !== "en_atencion") return undefined;
+
+  const id = `${ticket.code}-rellamada-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  return anadirNotificacion(
+    ticket,
+    "rellamada",
+    "Le están llamando de nuevo",
+    id,
+    { taquillaId: ticket.counterId },
+  );
 }
