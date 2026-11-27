@@ -1,6 +1,6 @@
 # Fila Cero · Resumen y checklist
 
->Estado actual: **documentación/SDD completada, implementación en curso (FC-01…FC-08)**.
+>Estado actual: **documentación/SDD completada, implementación en curso (FC-01…FC-09)**.
 >Esta checklist es la fuente de verdad del progreso: actualízala cada vez que se complete una unidad FC.
 
 ## Lo que ya se ha hecho
@@ -21,6 +21,7 @@
 - [x] **FC-06 implementada**: `/mi-turno` con `<Suspense>` y `useSearchParams()`, recuperación por URL/`localStorage`/cédula, `TicketCard` con posición/ETA/estado/taquilla y panel de cierre, `ConnectionBadge` con tres estados y `lib/local-session.ts` compartido con FC-05. El hook de FC-04 distingue ahora reconexión de polling activo. Verificada con `tsc`, `lint`, `build` y prueba end-to-end en Chromium (SSE caído y turno atendido incluidos). Spec movida a `sdd/activas/`.
 - [x] **FC-07 implementada**: `lib/notifications.ts` con `sincronizarProximos()` y notificaciones persistidas dentro del turno, disparadas desde `mutate()` con ID estable para evitar duplicados; umbral `NOTIFY_AHEAD_N`, webhook opcional fire-and-forget, `AlertBanner` en `/mi-turno` e historial de los últimos tres avisos en `TicketCard`. Verificada con `tsc`, `lint` y prueba funcional de deduplicación y umbral. Spec movida a `sdd/activas/`.
 - [x] **FC-08 implementada**: `notificarTurno()` y `notificarRellamada()` en `lib/notifications.ts`; el llamado registra `tu_turno` con taquilla y `calledAt` en la misma mutación, la re-llamada sólo añade `rellamada`. `AlertBanner` muestra la taquilla en grande y el texto de re-llamada; `TicketCard` muestra los últimos tres avisos con hora. Webhook `NOTIFY_WEBHOOK_URL` en segundo plano con fallo silencioso. Verificada con `tsc`, `lint` y prueba funcional de notificaciones y webhook. Spec movida a `sdd/activas/`.
+- [x] **FC-09 implementada**: `lib/transitions.ts` con `llamar`, `rellamar`, `atender` y `marcarAusente`, validación de estado/servicio/taquilla, liberación de taquilla y respuesta `{ turno, snapshot }`; cuatro Route Handlers `POST` con `await connection()` y `params` async. Verificada con `tsc`, `lint`, `build` y prueba end-to-end (201/400/409/404, SSE con la re-llamada, liberación de T1). Spec movida a `sdd/activas/`.
 
 ## Unidades de implementación (pendientes)
 
@@ -34,12 +35,12 @@
 | FC-06 | Monitor ciudadano y resiliencia | **activas** | [FC-06-monitor-ciudadano-y-resiliencia.md](activas/FC-06-monitor-ciudadano-y-resiliencia.md) |
 | FC-07 | Notificación de proximidad (faltan N) | **activas** | [FC-07-notificacion-de-proximidad.md](activas/FC-07-notificacion-de-proximidad.md) |
 | FC-08 | Notificación de turno y taquilla + re-llamada | **activas** | [FC-08-notificacion-de-turno-y-taquilla.md](activas/FC-08-notificacion-de-turno-y-taquilla.md) |
-| FC-09 | API de acciones del operador | backlog | [FC-09-api-acciones-del-operador.md](backlog/FC-09-api-acciones-del-operador.md) |
+| FC-09 | API de acciones del operador | **activas** | [FC-09-api-acciones-del-operador.md](activas/FC-09-api-acciones-del-operador.md) |
 | FC-10 | Panel del operador | backlog | [FC-10-panel-del-operador.md](backlog/FC-10-panel-del-operador.md) |
 | FC-11 | Pantalla pública | backlog | [FC-11-pantalla-publica.md](backlog/FC-11-pantalla-publica.md) |
 | FC-12 | Documentación, API y entrega | backlog | [FC-12-documentacion-y-entrega.md](backlog/FC-12-documentacion-y-entrega.md) |
 
-Progreso: **8 / 12 implementadas** (FC-01…FC-08; cola, consultas, tiempo real, solicitud, monitor ciudadano, avisos de proximidad y avisos de turno/taquilla listos).
+Progreso: **9 / 12 implementadas** (FC-01…FC-09; cola, consultas, tiempo real, solicitud, monitor ciudadano, avisos y API del operador listos).
 
 > Nota técnica: con `cacheComponents: true`, Next 16.4.6 rechaza `export const dynamic = 'force-dynamic'`. Los handlers que leen estado en vivo usan `await connection()` de `next/server`, según `node_modules/next/dist/docs/01-app/02-guides/migrating-to-cache-components.md`.
 
@@ -52,4 +53,4 @@ Progreso: **8 / 12 implementadas** (FC-01…FC-08; cola, consultas, tiempo real,
 
 ## Próximo paso
 
-Implementar **FC-09** (API de acciones del operador), reutilizando las notificaciones de FC-07 y FC-08 dentro de `lib/transitions.ts`.
+Implementar **FC-10** (panel del operador) contra los cuatro endpoints de FC-09 y el snapshot SSE de FC-04.
