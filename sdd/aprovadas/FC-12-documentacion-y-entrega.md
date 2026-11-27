@@ -1,6 +1,6 @@
 # FC-12 · Documentación, API y entrega
 
-- **Estado:** backlog
+- **Estado:** aprobada
 - **Dependencias:** FC-01…FC-11
 - **Cubre:** todos los entregables (README, API, diagrama, ejecución y Git)
 
