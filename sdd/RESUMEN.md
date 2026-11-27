@@ -1,0 +1,44 @@
+# Fila Cero · Resumen y checklist
+
+>Estado actual: **documentación/SDD completada, implementación pendiente**.
+>Esta checklist es la fuente de verdad del progreso: actualízala cada vez que se complete una unidad FC.
+
+## Lo que ya se ha hecho
+
+- [x] Verificado el scaffold existente: Next.js 16.4.6, React 19.3, Tailwind 4, bun 1.4.5, `cacheComponents: true`.
+- [x] Consultadas las guías locales de Next 16 (`node_modules/next/dist/docs/01-app/`) para Route Handlers, `connection()`, Server Actions y caché.
+- [x] Creada la estructura SDD: `sdd/backlog/`, `sdd/aprovadas/`, `sdd/activas/`.
+- [x] Definida la plantilla de unidad atómica: objetivo, criterios Given/When/Then, archivos, notas técnicas, prueba manual y Done.
+- [x] Generadas **12 unidades atómicas** en `sdd/backlog/` (FC-01…FC-12), cubriendo los 5 requisitos funcionales y los entregables.
+- [x] Actualizado `AGENTS.md` con el flujo SDD y las convenciones técnicas (sin modificar el bloque regenerado por `next dev`).
+- [x] Creado este resumen con checklist.
+
+## Unidades de implementación (pendientes)
+
+| ID | Unidad | Estado | Especificación |
+|----|--------|--------|----------------|
+| FC-01 | Modelo de datos, store JSON y seed | backlog | [FC-01-modelo-y-store-con-seed.md](backlog/FC-01-modelo-y-store-con-seed.md) |
+| FC-02 | Crear turno: código, posición, ETA y anti-duplicados | backlog | [FC-02-crear-turno-y-antiduplicados.md](backlog/FC-02-crear-turno-y-antiduplicados.md) |
+| FC-03 | Consulta de estado y recuperación por cédula/código | backlog | [FC-03-consulta-de-estado-y-recuperacion.md](backlog/FC-03-consulta-de-estado-y-recuperacion.md) |
+| FC-04 | Tiempo real: SSE + hook con fallback | backlog | [FC-04-tiempo-real-sse-y-cliente.md](backlog/FC-04-tiempo-real-sse-y-cliente.md) |
+| FC-05 | Portada y formulario de solicitud | backlog | [FC-05-portada-y-formulario-de-solicitud.md](backlog/FC-05-portada-y-formulario-de-solicitud.md) |
+| FC-06 | Monitor ciudadano y resiliencia | backlog | [FC-06-monitor-ciudadano-y-resiliencia.md](backlog/FC-06-monitor-ciudadano-y-resiliencia.md) |
+| FC-07 | Notificación de proximidad (faltan N) | backlog | [FC-07-notificacion-de-proximidad.md](backlog/FC-07-notificacion-de-proximidad.md) |
+| FC-08 | Notificación de turno y taquilla + re-llamada | backlog | [FC-08-notificacion-de-turno-y-taquilla.md](backlog/FC-08-notificacion-de-turno-y-taquilla.md) |
+| FC-09 | API de acciones del operador | backlog | [FC-09-api-acciones-del-operador.md](backlog/FC-09-api-acciones-del-operador.md) |
+| FC-10 | Panel del operador | backlog | [FC-10-panel-del-operador.md](backlog/FC-10-panel-del-operador.md) |
+| FC-11 | Pantalla pública | backlog | [FC-11-pantalla-publica.md](backlog/FC-11-pantalla-publica.md) |
+| FC-12 | Documentación, API y entrega | backlog | [FC-12-documentacion-y-entrega.md](backlog/FC-12-documentacion-y-entrega.md) |
+
+Progreso: **0 / 12 implementadas**.
+
+## Flujo de trabajo
+
+1. Elegir una FC de `backlog/` y mover su archivo a `aprovadas/` cuando se apruebe.
+2. Implementar exactamente lo descrito en sus criterios de aceptación.
+3. Mover el archivo a `activas/`, marcar su checklist interna y actualizar la tabla de arriba.
+4. Hacer un commit atómico con mensaje `FC-XX: <título>`.
+
+## Próximo paso
+
+Implementar **FC-01** (modelo, store y seed), base de todas las demás unidades.
