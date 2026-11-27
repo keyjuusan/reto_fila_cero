@@ -9,6 +9,7 @@ import { useEffect, useState, type FormEvent } from "react";
 
 import ServicePicker from "@/components/ServicePicker";
 import TicketForm, { type ErrorCampo } from "@/components/TicketForm";
+import { guardarTurno } from "@/lib/local-session";
 import type { Canal, Service } from "@/lib/types";
 import { validarCreacionTurno } from "@/lib/validation";
 
@@ -36,14 +37,6 @@ function campoDelError(mensaje: string): ErrorCampo {
   if (texto.includes("servicio")) return "servicioId";
   if (texto.includes("canal")) return "canal";
   return "general";
-}
-
-function guardarTurno(code: string, cedula: string) {
-  try {
-    window.localStorage.setItem("filaCero", JSON.stringify({ code, cedula }));
-  } catch {
-    // Algunos navegadores bloquean localStorage; no debe impedir el flujo.
-  }
 }
 
 export default function SolicitarPage() {
@@ -151,7 +144,7 @@ export default function SolicitarPage() {
 
       if (respuesta.status === 409 && datos.turnoExistente) {
         const existente = datos.turnoExistente;
-        guardarTurno(existente.code, existente.cedula);
+        guardarTurno({ code: existente.code, cedula: existente.cedula });
         setDuplicado({ code: existente.code, cedula: existente.cedula });
         return;
       }
@@ -165,7 +158,7 @@ export default function SolicitarPage() {
         return;
       }
 
-      guardarTurno(datos.code, datos.cedula);
+      guardarTurno({ code: datos.code, cedula: datos.cedula });
       router.push(rutaMiTurno(datos.cedula));
     } catch {
       setErrores({

@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import type { SnapshotPara } from "./queue";
 
 const POLL_MS = 5_000;
+export const MENSAJE_SIN_CONEXION = "Sin conexión — actualizando cada 5 s";
 
 export interface UseQueueSnapshot {
   snapshot: SnapshotPara | null;
@@ -29,6 +30,8 @@ export function useQueueSnapshot(servicioId?: string): UseQueueSnapshot {
     let polling: ReturnType<typeof setInterval> | null = null;
     let reintento: ReturnType<typeof setTimeout> | null = null;
     let abortador: AbortController | null = null;
+    /** Mientras SSE está caído, los datos vienen del polling de respaldo. */
+    let enPolling = false;
 
     const consulta = servicioId
       ? `?servicioId=${encodeURIComponent(servicioId)}`
@@ -44,10 +47,13 @@ export function useQueueSnapshot(servicioId?: string): UseQueueSnapshot {
         });
         if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
         const datos = (await respuesta.json()) as SnapshotPara;
-        if (vivo) setSnapshot(datos);
+        if (!vivo) return;
+        setSnapshot(datos);
+        // Si el polling responde aunque SSE siga caído, el badge debe indicarlo.
+        if (enPolling) setError(MENSAJE_SIN_CONEXION);
       } catch (causa) {
         if (vivo && (causa as Error).name !== "AbortError") {
-          setError("Sin conexión — actualizando cada 5 s");
+          setError(MENSAJE_SIN_CONEXION);
         }
       }
     }
@@ -61,6 +67,7 @@ export function useQueueSnapshot(servicioId?: string): UseQueueSnapshot {
 
     function iniciarPolling() {
       if (polling) return;
+      enPolling = true;
       void cargarEstado();
       polling = setInterval(() => void cargarEstado(), POLL_MS);
     }
@@ -72,6 +79,7 @@ export function useQueueSnapshot(servicioId?: string): UseQueueSnapshot {
 
       fuente.addEventListener("open", () => {
         if (!vivo) return;
+        enPolling = false;
         setConnected(true);
         setError(null);
         detenerPolling();
@@ -85,6 +93,7 @@ export function useQueueSnapshot(servicioId?: string): UseQueueSnapshot {
         if (!vivo) return;
         try {
           const datos = JSON.parse(evento.data as string) as SnapshotPara;
+          enPolling = false;
           setSnapshot(datos);
           setConnected(true);
           setError(null);
