@@ -1,6 +1,6 @@
 # Fila Cero · Resumen y checklist
 
->Estado actual: **documentación/SDD completada, implementación en curso (FC-01…FC-10)**.
+>Estado actual: **proyecto completo y entregado (FC-01…FC-12)**.
 >Esta checklist es la fuente de verdad del progreso: actualízala cada vez que se complete una unidad FC.
 
 ## Lo que ya se ha hecho
@@ -24,8 +24,9 @@
 - [x] **FC-09 implementada**: `lib/transitions.ts` con `llamar`, `rellamar`, `atender` y `marcarAusente`, validación de estado/servicio/taquilla, liberación de taquilla y respuesta `{ turno, snapshot }`; cuatro Route Handlers `POST` con `await connection()` y `params` async. Verificada con `tsc`, `lint`, `build` y prueba end-to-end (201/400/409/404, SSE con la re-llamada, liberación de T1). Spec movida a `sdd/activas/`.
 - [x] **FC-10 implementada**: `/operador` con `useQueueSnapshot()`, selector T1→A / T2→B, tarjeta del turno con cédula enmascarada y 4 acciones (`OperatorPanel`), confirmación inline de "Ausente" (`ConfirmButton`), toast de errores 400/409 y guard `useRef` contra dobles clics. Verificada con `tsc`, `lint`, `build` y prueba end-to-end en Chromium (4 acciones, anti-doble-clic, actualización por SSE y toast 409). Spec movida a `sdd/activas/`.
 - [x] **FC-11 implementada**: `/pantalla` con `useQueueSnapshot()` sin filtro y `PublicBoard` de alto contraste; últimos 6 llamados desde `ultimosLlamados` (sin PII), estados finales en verde/rojo, reloj local calculado en cliente, estado de taquillas, Fullscreen API y `ConnectionBadge` con fallback a polling. Verificada con `tsc` y `lint`. Spec movida a `sdd/activas/`.
+- [x] **FC-12 implementada**: `README.md` completo (arquitectura, stack, arranque, datos de prueba, 9 endpoints, variables de entorno, diagramas Mermaid y limitaciones), checklist final e historial Git con las fases `backlog → aprovadas → activas`. Verificada con `build`, `lint` y `tsc`. Spec movida a `sdd/activas/`.
 
-## Unidades de implementación (pendientes)
+## Unidades de implementación
 
 | ID | Unidad | Estado | Especificación |
 |----|--------|--------|----------------|
@@ -40,9 +41,9 @@
 | FC-09 | API de acciones del operador | **activas** | [FC-09-api-acciones-del-operador.md](activas/FC-09-api-acciones-del-operador.md) |
 | FC-10 | Panel del operador | **activas** | [FC-10-panel-del-operador.md](activas/FC-10-panel-del-operador.md) |
 | FC-11 | Pantalla pública | **activas** | [FC-11-pantalla-publica.md](activas/FC-11-pantalla-publica.md) |
-| FC-12 | Documentación, API y entrega | aprovadas | [FC-12-documentacion-y-entrega.md](aprovadas/FC-12-documentacion-y-entrega.md) |
+| FC-12 | Documentación, API y entrega | **activas** | [FC-12-documentacion-y-entrega.md](activas/FC-12-documentacion-y-entrega.md) |
 
-Progreso: **11 / 12 implementadas** (FC-01…FC-11; falta la documentación y entrega de FC-12).
+Progreso: **12 / 12 implementadas**. Cola, consultas, tiempo real, solicitud, monitor ciudadano, avisos, operador, pantalla pública y documentación listos.
 
 > Nota técnica: con `cacheComponents: true`, Next 16.4.6 rechaza `export const dynamic = 'force-dynamic'`. Los handlers que leen estado en vivo usan `await connection()` de `next/server`, según `node_modules/next/dist/docs/01-app/02-guides/migrating-to-cache-components.md`.
 
@@ -53,6 +54,6 @@ Progreso: **11 / 12 implementadas** (FC-01…FC-11; falta la documentación y en
 3. Mover el archivo a `activas/`, marcar su checklist interna y actualizar la tabla de arriba.
 4. Hacer un commit atómico con mensaje `FC-XX: <título>`.
 
-## Próximo paso
+## Estado de entrega
 
-Implementar **FC-12** (documentación, API y entrega): README completo, diagramas Mermaid, checklist final y verificación de build/lint.
+Sin unidades pendientes. Verificación de entrega: `bunx tsc --noEmit`, `bun run lint` y `bun run build` en verde; historial con los movimientos `backlog → aprovadas → activas` para FC-11 y FC-12.
