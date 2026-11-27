@@ -1,6 +1,6 @@
 # FC-11 · Pantalla pública de sala de espera
 
-- **Estado:** backlog
+- **Estado:** aprobada
 - **Dependencias:** FC-03, FC-04, FC-09
 - **Cubre:** requisito 2 (pantalla pública recomendada)
 
